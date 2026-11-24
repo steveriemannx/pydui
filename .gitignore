@@ -1,0 +1,23 @@
+# dui install prefix (produced by `cmake --install <dui>/build --prefix .dui-prefix`)
+/.dui-prefix/
+
+# build trees
+/build/
+/build-*/
+
+# the compiled extension lands inside the package
+/python/dui/_native*.so
+/python/dui/_native*.pyd
+/python/dui/_native*.dylib
+/python/dui/resources/
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# editor / tooling caches
+/.cache/
+/.DS_Store
+compile_commands.json
