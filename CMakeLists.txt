@@ -42,6 +42,27 @@ if(NOT EXISTS "${DUI_PREFIX}/lib/cmake/dui/duiConfig.cmake")
     "  cmake --install ${DUI_ROOT}/build --prefix ${DUI_PREFIX}")
 endif()
 
+# On Unix outside Apple, dui links against pkg-config dependencies (Wayland, EGL,
+# GLES, xkbcommon) whose imported targets its installed duiConfig.cmake refers to but
+# does not recreate. Create them here first, or find_package(dui) fails with "the link
+# interface of dui::dui contains PkgConfig::WAYLAND_CLIENT but the target was not
+# found". Modules pkg-config does not know are skipped, so a dui built for another
+# backend still resolves the rest.
+if(UNIX AND NOT APPLE)
+  find_package(PkgConfig QUIET)
+  if(PkgConfig_FOUND)
+    # Prefix, module-name transform: WAYLAND_CLIENT -> PkgConfig::WAYLAND_CLIENT
+    # from pkg-config module wayland-client.
+    foreach(_pydui_pc EGL GLESV2 WAYLAND_CLIENT WAYLAND_CURSOR WAYLAND_EGL XKBCOMMON)
+      string(TOLOWER "${_pydui_pc}" _pydui_pc_module)
+      string(REPLACE "_" "-" _pydui_pc_module "${_pydui_pc_module}")
+      if(NOT TARGET PkgConfig::${_pydui_pc})
+        pkg_check_modules(${_pydui_pc} QUIET IMPORTED_TARGET "${_pydui_pc_module}")
+      endif()
+    endforeach()
+  endif()
+endif()
+
 list(APPEND CMAKE_PREFIX_PATH "${DUI_PREFIX}")
 find_package(dui CONFIG REQUIRED)
 
@@ -148,8 +169,11 @@ else()
 endif()
 
 # Only the archives actually referenced get pulled out of libdui.a, which is what
-# keeps the unused CEF/WebView2 members off the link (no -force_load needed).
-target_link_options(pydui_native PRIVATE "-Wl,-dead_strip")
+# keeps the unused CEF/WebView2 members off the link. macOS ld needs an explicit
+# -dead_strip for that; ELF linkers already drop unreferenced archive members.
+if(APPLE)
+  target_link_options(pydui_native PRIVATE "-Wl,-dead_strip")
+endif()
 
 # ---------------------------------------------------------------------------
 # Resources
