@@ -1382,7 +1382,7 @@ void BindBoxOwnMethods(py::class_<T, Options...>& cls)
             "Calls GetDragOutId.");
 }
 
-/** WindowBase: 86 methods it declares itself. */
+/** WindowBase: 88 methods it declares itself. */
 template <class T, class... Options>
 void BindWindowBaseOwnMethods(py::class_<T, Options...>& cls)
 {
@@ -1583,6 +1583,17 @@ void BindWindowBaseOwnMethods(py::class_<T, Options...>& cls)
                 return Live<ui::WindowBase>(self)->IsWindowFullscreen();
             },
             "Calls IsWindowFullscreen.");
+        cls.def("set_native_fullscreen_enabled",
+            [](py::object self, bool bEnabled) {
+                Live<ui::WindowBase>(self)->SetNativeFullscreenEnabled(bEnabled);
+            },
+            py::arg("bEnabled"),
+            "Calls SetNativeFullscreenEnabled.");
+        cls.def("is_native_fullscreen_enabled",
+            [](py::object self) -> bool {
+                return Live<ui::WindowBase>(self)->IsNativeFullscreenEnabled();
+            },
+            "Calls IsNativeFullscreenEnabled.");
         cls.def("enable_window",
             [](py::object self, bool bEnable) -> bool {
                 return Live<ui::WindowBase>(self)->EnableWindow(bEnable);
