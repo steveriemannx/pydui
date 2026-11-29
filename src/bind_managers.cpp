@@ -28,6 +28,7 @@
 #include <dui/Core/DpiAwareness.h>
 #include <dui/Core/DpiManager.h>
 #include <dui/Core/FontManager.h>
+#include <dui/Core/IconManager.h>
 #include <dui/Core/LangManager.h>
 #include <dui/Core/WindowManager.h>
 
@@ -124,6 +125,13 @@ void BindManagers(py::module_& m)
     }, py::arg("font_id"),
        "Whether a font id exists, e.g. 'system_12'. These are the names the theme and "
        "the font attribute use.");
+
+    // ---- icons -----------------------------------------------------------
+    m.def("add_icon", [](const std::string& image_string) {
+        return Manager().Icon().AddIcon(image_string);
+    }, py::arg("image_string"),
+       "Register a themed image string (e.g. 'public/filesystem/folder.svg') as an "
+       "icon and return its id, for TreeNode.set_bk_icon_id.");
 
     // ---- DPI -------------------------------------------------------------
     m.def("is_dpi_aware", []() { return Manager().Dpi().IsDpiAware(); },

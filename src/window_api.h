@@ -56,6 +56,24 @@ void BindWindowBaseApi(py::class_<T, Bases...>& cls)
         Live<T>(self)->SetWindowSize(width, height);
     }, py::arg("width"), py::arg("height"));
 
+    cls.def("maximize_window", [](py::object self) -> bool {
+        return Live<T>(self)->ShowWindow(ui::kSW_SHOW_MAXIMIZED);
+    }, "Maximize (on macOS: zoom) the window.");
+
+    cls.def("restore_window", [](py::object self) -> bool {
+        return Live<T>(self)->ShowWindow(ui::kSW_RESTORE);
+    }, "Restore the window from maximized or minimized state.");
+
+    cls.def("minimize_window", [](py::object self) -> bool {
+        return Live<T>(self)->ShowWindow(ui::kSW_MINIMIZE);
+    }, "Minimize the window.");
+
+    cls.def("set_native_fullscreen", [](py::object self, bool enabled) {
+        Live<T>(self)->SetNativeFullscreenEnabled(enabled);
+    }, py::arg("enabled"),
+       "Opt in to the platform-native fullscreen transition (macOS Spaces "
+       "fullscreen with an auto-hiding title bar).");
+
     cls.def("set_text", [](py::object self, const std::string& text) {
         Live<T>(self)->SetText(text);
     }, py::arg("text"), "Set the window title.");
